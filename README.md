@@ -1,45 +1,35 @@
-# GitLab MR 爬虫 — 简明使用说明
+# GitLab MR 爬虫 — 使用说明
 
-简洁说明如何使用本脚本抓取 GitLab Merge Requests（含 comments/discussions）。
+依赖
+- python-gitlab
 
-先决条件
-- Python 3.8+
-- 安装依赖：
+用途
+- 抓取指定 GitLab 项目的已合并 Merge Requests，并把每个 MR 保存为 JSON 文件，包含变更（changes）和评论（comments、discussions）。
 
-```bash
-pip install python-gitlab
-```
-
-快速使用（推荐：通过环境变量传 token）
-
-1) 使用环境变量：
+使用方法
+1. 在脚本中设置 token：打开 `crawler.py`，在文件顶部找到 `private_token = '***Your token here***'` 并替换为你的私有 token。
+2. 运行脚本并指定项目：
 
 ```bash
-export GITLAB_PRIVATE_TOKEN="<your-token>"
-export GITLAB_PROJECT_ID="owner/name"   # 可选，或在命令行传入
-python crawler.py
-```
-
-2) 直接在命令行传 project id：
-
-```bash
-export GITLAB_PRIVATE_TOKEN="<your-token>"
 python crawler.py --project-id owner/name
 ```
 
-输出
-- 默认输出目录为 `mr_data/`（脚本中为 `output_dir`），每个 MR 保存为 `mr_{iid}.json`。
-- 输出 JSON 包含 MR 基本信息、`changes`（变更文件）、以及默认包含的 `comments` 与 `discussions` 字段。
-
-安全提示
-- 切勿把私有 token 提交到仓库。请使用环境变量 `GITLAB_PRIVATE_TOKEN` 或 CI 的 Secret 管理。脚本源码中不应保留明文 token。
-
-可选配置
-- 仓库根目录已有 `config.yml`（示例），可以手动编辑后按需使用。当前脚本优先级：命令行参数 > 环境变量；如果需要我可以把脚本改为也读取 `config.yml`。
-
-示例：只抓指定项目的 MR 并包含评论
+或通过环境变量指定项目：
 
 ```bash
-export GITLAB_PRIVATE_TOKEN="<your-token>"
-python crawler.py --project-id chou-zy23/llm_evaluation
+export GITLAB_PROJECT_ID="owner/name"
+python crawler.py
 ```
+
+输出
+- 输出目录（脚本内配置）：`mr_data/`。
+- 每个 MR 保存为 `mr_{iid}.json`，包含字段：id, iid, title, description, state, created_at, merged_at, web_url, changes_count, changes, diff_refs, author, comments, discussions。
+
+说明
+- 脚本当前默认会抓取并写入 `comments` 与 `discussions`。
+- 脚本不会在运行时自动读取其它配置文件（如 `config.yml`）。
+
+注意
+- 当前脚本在源码中包含 token，请勿将含 token 的脚本提交到公开仓库。
+- 建议将 `mr_data/` 加入 `.gitignore`，避免把抓取数据推送到远程。
+
